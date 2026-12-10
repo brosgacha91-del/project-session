@@ -1,7 +1,0 @@
-Flask<4.0,>=3.0
-
-[dev]
-playwright>=1.50
-pytest>=8.0
-radon>=6.0
-ruff>=0.11
