@@ -44,7 +44,7 @@ CI выполняет те же проверки для Pull Request и push в 
 
 ## Метрики рефакторинга
 
-Значения Ruff — количество замечаний для правил `E,F,I,UP,B,SIM,C90`. Сложность —
+Значения Ruff — количество замечаний для правил `E,F,I,UP,B,SIM,C90,ANN`. Сложность —
 наибольшее значение Radon CC для прикладных Python-модулей.
 
 | Метрика | Было (v1) | Стало (v2) |
@@ -62,6 +62,14 @@ CI выполняет те же проверки для Pull Request и push в 
 | Тесты | `feature/booking-tests` | Unit- и Playwright E2E-покрытие |
 | Quality Gate | `feature/quality-gate` | Ruff, CI, метрики и pre-commit |
 
-В текущей локальной папке нет GitHub remote, поэтому GitHub Issues и Pull Request
-нужно создать после подключения репозитория. Соответствующие три задачи и ветки
-сохранены в локальной истории; фиктивные ссылки на PR не создаются.
+Публичный репозиторий: https://github.com/brosgacha91-del/project-session
+
+| GitHub Issue | Pull Request | Задача |
+|---|---|---|
+| [#1](https://github.com/brosgacha91-del/project-session/issues/1) | [#5](https://github.com/brosgacha91-del/project-session/pull/5) | Архитектурный рефакторинг |
+| [#2](https://github.com/brosgacha91-del/project-session/issues/2) | [#6](https://github.com/brosgacha91-del/project-session/pull/6) | Unit- и E2E-тесты |
+| [#3](https://github.com/brosgacha91-del/project-session/issues/3) | [#7](https://github.com/brosgacha91-del/project-session/pull/7) | Ruff, CI, метрики и pre-commit |
+
+Рабочий v1 добавлен в `main` через [baseline PR #4](https://github.com/brosgacha91-del/project-session/pull/4).
+Автоматический Initial commit, созданный GitHub при создании пустого репозитория,
+сохранён в истории; первым коммитом проекта остаётся v1.
