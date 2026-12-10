@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stayfinder — отели и номера</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header><a href="{{ url_for('home') }}">Stayfinder</a></header>
+  <main>
+    <h1>Найдите место для отдыха</h1>
+    <p class="intro">Отели, в которые хочется возвращаться. Бронируйте напрямую.</p>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="notice {{ category }}" role="alert">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+    <form class="search" method="get" action="{{ url_for('home') }}">
+      <label>Город
+        <select name="city"><option value="">Все города</option>
+          {% for city in cities %}<option value="{{ city }}" {% if city == selected_city %}selected{% endif %}>{{ city }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Заезд<input name="check_in" type="date" value="{{ check_in }}" required></label>
+      <label>Выезд<input name="check_out" type="date" value="{{ check_out }}" required></label>
+      <label>Гости<input name="guests" type="number" min="1" max="10" value="{{ guests }}" required></label>
+      <button type="submit">Найти отель</button>
+    </form>
+    {% for result in hotels %}
+      <article class="hotel">
+        <div class="hotel-top">
+          <div><h2>{{ result.hotel.name }}</h2><span class="muted">{{ result.hotel.city }} · рейтинг {{ result.hotel.rating }}</span></div>
+          <span class="badge">Проверенный отель</span>
+        </div>
+        {% for available in result.rooms %}
+          <div class="room">
+            <div class="room-info"><strong>{{ available.room.name }}</strong><br><span class="muted">До {{ available.room.capacity }} гостей · {{ available.available }} свободно</span></div>
+            <div class="price">€{{ available.room.nightly_rate }} <span class="muted">/ ночь</span></div>
+            <form class="book" method="post" action="{{ url_for('book') }}">
+              <input type="hidden" name="hotel_id" value="{{ result.hotel.id }}">
+              <input type="hidden" name="room_type" value="{{ available.room.name }}">
+              <input type="hidden" name="check_in" value="{{ check_in }}">
+              <input type="hidden" name="check_out" value="{{ check_out }}">
+              <label>Ваше имя<input name="guest_name" required maxlength="80" placeholder="Алексей"></label>
+              <label>Email<input name="email" type="email" required maxlength="120" placeholder="name@example.com"></label>
+              <label>Гостей<input name="guests" type="number" min="1" max="{{ available.room.capacity }}" value="{{ guests }}" required></label>
+              <button type="submit">Забронировать</button>
+            </form>
+          </div>
+        {% endfor %}
+      </article>
+    {% else %}
+      <p>Подходящих отелей пока нет. Попробуйте выбрать другой город.</p>
+    {% endfor %}
+    <p class="muted">Цены указаны за ночь. При проживании от 7 ночей действует скидка 10%.</p>
+  </main>
+</body>
+</html>

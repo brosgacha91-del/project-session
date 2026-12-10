@@ -1,0 +1,179 @@
+:root {
+  color-scheme: light;
+  font-family: Inter, Arial, sans-serif;
+  color: #17231d;
+}
+
+body {
+  margin: 0;
+  background: #f3f6f2;
+}
+
+header {
+  padding: 22px max(calc((100vw - 1060px) / 2), 24px);
+  background: #153b2b;
+}
+
+header a {
+  color: white;
+  font-size: 23px;
+  font-weight: 750;
+  letter-spacing: -0.5px;
+  text-decoration: none;
+}
+
+main {
+  max-width: 1060px;
+  margin: 34px auto;
+  padding: 0 24px;
+}
+
+h1 {
+  margin-bottom: 8px;
+  font-size: 34px;
+}
+
+.intro,
+.muted {
+  color: #64736a;
+}
+
+.search,
+.hotel,
+.confirmation {
+  background: white;
+  border: 1px solid #e0e8e1;
+  border-radius: 14px;
+}
+
+.search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+  padding: 18px;
+  margin: 26px 0;
+}
+
+label {
+  display: grid;
+  gap: 6px;
+  color: #4e5e53;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+input,
+select {
+  box-sizing: border-box;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid #d4ddd5;
+  border-radius: 8px;
+  font: inherit;
+}
+
+button {
+  min-height: 42px;
+  border: 0;
+  border-radius: 8px;
+  padding: 0 18px;
+  background: #1b6844;
+  color: white;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hotel {
+  padding: 21px;
+  margin: 14px 0;
+}
+
+.hotel-top,
+.room {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  align-items: center;
+}
+
+.hotel h2 {
+  margin: 0 0 5px;
+}
+
+.badge {
+  color: #835800;
+  background: #fff3cc;
+  padding: 6px 10px;
+  border-radius: 18px;
+  white-space: nowrap;
+}
+
+.room {
+  border-top: 1px solid #edf0ed;
+  padding: 14px 0 0;
+  margin-top: 15px;
+}
+
+.room-info {
+  flex: 1;
+}
+
+.price {
+  font-size: 20px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.book {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: end;
+}
+
+.book label {
+  font-size: 11px;
+}
+
+.book input {
+  width: 145px;
+}
+
+.book input[type="number"] {
+  width: 78px;
+}
+
+.notice {
+  padding: 12px 15px;
+  border-radius: 8px;
+  margin: 16px 0;
+}
+
+.notice.success {
+  color: #155734;
+  background: #e0f3e7;
+}
+
+.notice.error {
+  color: #842626;
+  background: #fde7e5;
+}
+
+.confirmation {
+  padding: 24px;
+  margin: 28px 0;
+}
+
+@media (max-width: 700px) {
+  .room,
+  .hotel-top {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  main {
+    margin-top: 24px;
+  }
+}
