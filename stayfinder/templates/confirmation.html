@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Бронирование подтверждено — Stayfinder</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header><a href="{{ url_for('home') }}">Stayfinder</a></header>
+  <main>
+    <section class="confirmation" aria-label="Подтверждение бронирования">
+      <p class="badge">Бронирование {{ booking.code }}</p>
+      <h1>Бронирование подтверждено</h1>
+      <p>{{ booking.guest_name }}, номер ждёт вас в {{ booking.hotel_name }}.</p>
+      <p>{{ booking.room_type }} · {{ booking.check_in.isoformat() }} — {{ booking.check_out.isoformat() }} · {{ booking.guests }} гостей</p>
+      <p class="price">Итого: €{{ "%.2f"|format(booking.total) }}</p>
+      <a href="{{ url_for('home') }}">К списку отелей</a>
+    </section>
+  </main>
+</body>
+</html>
