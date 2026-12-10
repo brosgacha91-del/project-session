@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import date, timedelta
 from pathlib import Path
 
-from flask import Flask, flash, redirect, render_template, request, url_for
+from flask import Flask, Response, flash, redirect, render_template, request, url_for
 
 from stayfinder.catalog import HOTELS
 from stayfinder.domain import BookingRequest, SearchCriteria
@@ -32,7 +32,7 @@ def create_app(
     app.extensions["booking_service"] = service
 
     @app.get("/")
-    def home():
+    def home() -> str:
         today = date.today()
         check_in_value = request.args.get(
             "check_in", (today + timedelta(days=7)).isoformat()
@@ -64,7 +64,7 @@ def create_app(
         )
 
     @app.post("/book")
-    def book():
+    def book() -> Response:
         try:
             booking = service.book(
                 BookingRequest(
@@ -78,12 +78,15 @@ def create_app(
                 )
             )
         except (BookingError, ValueError):
-            flash("Не удалось создать бронирование. Проверьте введённые данные.", "error")
+            flash(
+                "Не удалось создать бронирование. Проверьте введённые данные.",
+                "error",
+            )
             return redirect(url_for("home"))
         return redirect(url_for("booking_details", code=booking.code))
 
     @app.get("/booking/<code>")
-    def booking_details(code: str):
+    def booking_details(code: str) -> str | tuple[str, int]:
         booking = service.get_booking(code)
         if booking is None:
             return render_template("not_found.html"), 404

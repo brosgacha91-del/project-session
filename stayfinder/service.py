@@ -10,6 +10,7 @@ from stayfinder.domain import (
     BookingRequest,
     Hotel,
     HotelAvailability,
+    RoomType,
     SearchCriteria,
 )
 from stayfinder.errors import BookingError
@@ -61,19 +62,10 @@ class BookingService:
 
     def book(self, request: BookingRequest) -> Booking:
         self._validate_dates(request.check_in, request.check_out)
-        name = request.guest_name.strip()
-        email = request.email.strip()
-        if not name or len(name) > 80 or "@" not in email or len(email) > 120:
-            raise BookingError("A valid name and email are required.")
+        name, email = self._validate_guest_details(request)
+        hotel, room = self._find_room(request.hotel_id, request.room_type)
         if not 1 <= request.guests <= MAX_GUESTS:
             raise BookingError("Guest count must be between 1 and 10.")
-
-        hotel = self._find_hotel(request.hotel_id)
-        room = next(
-            (item for item in hotel.rooms if item.name == request.room_type), None
-        )
-        if room is None:
-            raise BookingError("The selected room does not exist.")
         if request.guests > room.capacity:
             raise BookingError("Guest count exceeds room capacity.")
         if (
@@ -89,10 +81,6 @@ class BookingService:
             raise BookingError("No rooms available for these dates.")
 
         nights = (request.check_out - request.check_in).days
-        total = room.nightly_rate * nights
-        for minimum_nights, discount in DISCOUNT_STRATEGIES.items():
-            if nights >= minimum_nights:
-                total *= 1 - discount
         booking = Booking(
             code=token_urlsafe(6).upper(),
             hotel_id=hotel.id,
@@ -103,7 +91,7 @@ class BookingService:
             guests=request.guests,
             guest_name=name,
             email=email,
-            total=round(total, 2),
+            total=self._calculate_total(room.nightly_rate, nights),
         )
         self.repository.save(booking, room.inventory)
         return booking
@@ -116,6 +104,29 @@ class BookingService:
         if hotel is None:
             raise BookingError("The selected hotel does not exist.")
         return hotel
+
+    def _find_room(self, hotel_id: str, room_type: str) -> tuple[Hotel, RoomType]:
+        hotel = self._find_hotel(hotel_id)
+        room = next((item for item in hotel.rooms if item.name == room_type), None)
+        if room is None:
+            raise BookingError("The selected room does not exist.")
+        return hotel, room
+
+    @staticmethod
+    def _validate_guest_details(request: BookingRequest) -> tuple[str, str]:
+        name = request.guest_name.strip()
+        email = request.email.strip()
+        if not name or len(name) > 80 or "@" not in email or len(email) > 120:
+            raise BookingError("A valid name and email are required.")
+        return name, email
+
+    @staticmethod
+    def _calculate_total(nightly_rate: float, nights: int) -> float:
+        total = nightly_rate * nights
+        for minimum_nights, discount in DISCOUNT_STRATEGIES.items():
+            if nights >= minimum_nights:
+                total *= 1 - discount
+        return round(total, 2)
 
     @staticmethod
     def _validate_dates(check_in: date, check_out: date) -> None:

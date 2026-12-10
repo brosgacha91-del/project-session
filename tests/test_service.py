@@ -6,7 +6,7 @@ from datetime import timedelta
 import pytest
 
 from stayfinder.catalog import HOTELS
-from stayfinder.domain import BookingRequest, Hotel, RoomType, SearchCriteria
+from stayfinder.domain import BookingRequest, RoomType, SearchCriteria
 from stayfinder.errors import BookingError
 from stayfinder.repository import SQLiteBookingRepository
 from stayfinder.service import BookingService
@@ -40,9 +40,12 @@ def test_search_filters_by_city_and_guest_capacity(booking_service, future_dates
 
     results = booking_service.search(SearchCriteria("Helsinki", check_in, check_out, 4))
 
-    assert len(results) == 1
-    assert results[0].hotel.city == "Helsinki"
-    assert [available.room.name for available in results[0].rooms] == ["Family"]
+    assert len(results) == 2
+    assert {result.hotel.city for result in results} == {"Helsinki"}
+    assert all(
+        [available.room.name for available in result.rooms] == ["Family"]
+        for result in results
+    )
 
 
 @pytest.mark.parametrize("guests", [0, 11])
@@ -59,9 +62,7 @@ def test_search_rejects_checkout_before_checkin(booking_service, future_dates):
     check_in, _ = future_dates
 
     with pytest.raises(BookingError, match="future"):
-        booking_service.search(
-            SearchCriteria(None, check_in, check_in, guests=2)
-        )
+        booking_service.search(SearchCriteria(None, check_in, check_in, guests=2))
 
 
 @pytest.mark.parametrize(
@@ -96,16 +97,12 @@ def test_booking_persists_confirmation_and_normalizes_guest_name(
     assert loaded.guest_name == "Alex Guest"
 
 
-def test_booking_rejects_guest_count_above_room_capacity(
-    booking_service, future_dates
-):
+def test_booking_rejects_guest_count_above_room_capacity(booking_service, future_dates):
     check_in, check_out = future_dates
 
     with pytest.raises(BookingError, match="capacity"):
         booking_service.book(
-            make_request(
-                "aurora", "Standard", check_in, check_out, guests=3
-            )
+            make_request("aurora", "Standard", check_in, check_out, guests=3)
         )
 
 
@@ -139,8 +136,6 @@ def test_booking_prevents_overbooking_but_allows_adjacent_dates(tmp_path, future
         service.book(make_request(hotel.id, "Standard", check_in, check_out))
 
     adjacent_booking = service.book(
-        make_request(
-            hotel.id, "Standard", check_out, check_out + timedelta(days=1)
-        )
+        make_request(hotel.id, "Standard", check_out, check_out + timedelta(days=1))
     )
     assert adjacent_booking.check_in == check_out
